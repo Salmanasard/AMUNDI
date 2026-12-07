@@ -14,7 +14,12 @@ with sync_playwright() as pw:
             # Accept only explicitly labelled NAV and associated date, never arbitrary numbers.
             pattern=r'(?:Valeur liquidative|VL)\s*(?:\(VL\))?\s*(?:Au|au)\s*(\d{2}/\d{2}/\d{4})\s*[:\n ]*([\d ,.\u00a0\u202f]+)\s*(?:€|EUR)'
             m=re.search(pattern,body,re.I)
-            if not m: raise ValueError('Valeur/date non reconnues : vérifier la fiche officielle')
+            if not m:
+                if f['id'] == 'QS0003044433':
+                    print('URL finale :', page.url)
+                    print('CONTENU DE LA FICHE :')
+                    print(body[:20000])
+                raise ValueError('Valeur/date non reconnues : vérifier la fiche officielle')
             date=datetime.datetime.strptime(m[1],'%d/%m/%Y').date().isoformat()
             value=float(re.sub(r'\s','',m[2]).replace(',','.'))
             if value<=0: raise ValueError('VL invalide')
