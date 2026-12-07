@@ -8,7 +8,8 @@ with sync_playwright() as pw:
         entry=data.setdefault(f['id'],{'history':{}})
         page=browser.new_page(locale='fr-FR')
         try:
-            page.goto('https://www.amundi-ee.com/entr/product/view/'+f['id'],wait_until='domcontentloaded',timeout=60000)
+            url = 'https://www.societegeneralegestion.fr/fra/fr/esr/product/view/' if f['id'] == 'QS0003044433' else 'https://www.amundi-ee.com/entr/product/view/'
+            page.goto(url+f['id'],wait_until='domcontentloaded',timeout=60000)
             page.wait_for_timeout(12000)
             body=page.locator('body').inner_text()
             # Accept only explicitly labelled NAV and associated date, never arbitrary numbers.
