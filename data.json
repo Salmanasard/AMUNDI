@@ -8,8 +8,8 @@
       "2026-12-10": 1323.2222,
       "2026-12-11": 1323.3033
     },
-    "error": null,
-    "checked": "2026-12-12T21:28:45.230282+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:21:16.919205+00:00"
   },
   "QS0009089333": {
     "history": {
@@ -20,8 +20,8 @@
       "2026-12-09": 16.94,
       "2026-12-10": 16.86
     },
-    "error": null,
-    "checked": "2026-12-12T21:28:59.649440+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:21:29.744360+00:00"
   },
   "QS0009080175": {
     "history": {
@@ -32,8 +32,8 @@
       "2026-12-09": 39.9,
       "2026-12-10": 39.2
     },
-    "error": null,
-    "checked": "2026-12-12T21:29:13.430948+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:21:43.196271+00:00"
   },
   "QS0009079318": {
     "history": {
@@ -44,8 +44,8 @@
       "2026-12-09": 193.32,
       "2026-12-10": 192.3
     },
-    "error": null,
-    "checked": "2026-12-12T21:29:28.020863+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:21:56.025768+00:00"
   },
   "QS0009080753": {
     "history": {
@@ -56,8 +56,8 @@
       "2026-12-09": 393.58,
       "2026-12-10": 388.91
     },
-    "error": null,
-    "checked": "2026-12-12T21:29:41.899177+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:22:09.650097+00:00"
   },
   "QS0003044433": {
     "history": {
@@ -68,7 +68,7 @@
       "2026-12-09": 57.8339,
       "2026-12-10": 57.0146
     },
-    "error": null,
-    "checked": "2026-12-12T21:29:54.801724+00:00"
+    "error": "Valeur/date non reconnues : vérifier la fiche officielle",
+    "checked": "2026-12-13T08:22:22.635981+00:00"
   }
 }
