@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AMUNDI V1.1</title>
+  <title>AMUNDI V1.2</title>
 
   <style>
     :root {
@@ -83,11 +83,16 @@
     .tip {
       min-height: 24px;
     }
+    .variation {
+      margin-left: 15px;
+      font-size: 16px;
+      font-weight: bold;
+    }
   </style>
 </head>
 
 <body>
-  <h1>AMUNDI V1.1</h1>
+  <h1>AMUNDI V1.2</h1>
 
   <p id="status">Chargement…</p>
 
@@ -239,7 +244,10 @@
 
         // Période par défaut : 3 mois
         select.value = 3;
-
+        
+        let variation = el('span', '', s);
+        variation.className = 'variation';
+        
         let tip = el('p', '', s);
         tip.className = 'tip';
 
@@ -256,6 +264,17 @@
             : h;
 
           if (b.length < 2) {
+          // Calcul de la variation sur la période affichée
+          let evolution = b.length >= 2
+            ? (b.at(-1)[1] / b[0][1] - 1) * 100
+            : null;
+
+          variation.textContent = evolution == null
+            ? '—'
+            : (evolution > 0 ? '+' : '') + fmt(evolution) + ' %';
+
+          variation.className = 'variation ' +
+            (evolution > 0 ? 'up' : evolution < 0 ? 'down' : '');
             el(
               'p',
               'Historique insuffisant pour tracer une courbe.',
