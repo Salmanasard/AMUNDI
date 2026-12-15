@@ -9,8 +9,8 @@
       "2026-12-11": 1323.3033,
       "2026-12-14": 1323.5434
     },
-    "error": null,
-    "checked": "2026-12-15T11:54:41.997121+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080720\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-15T17:47:04.230052+00:00"
   },
   "QS0009089333": {
     "history": {
@@ -22,8 +22,8 @@
       "2026-12-10": 16.86,
       "2026-12-11": 16.87
     },
-    "error": null,
-    "checked": "2026-12-15T11:54:55.522790+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009089333\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-15T17:48:04.263455+00:00"
   },
   "QS0009080175": {
     "history": {
@@ -35,8 +35,8 @@
       "2026-12-10": 39.2,
       "2026-12-11": 39.12
     },
-    "error": null,
-    "checked": "2026-12-15T11:55:09.252781+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080175\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-15T17:49:04.337944+00:00"
   },
   "QS0009079318": {
     "history": {
@@ -48,8 +48,8 @@
       "2026-12-10": 192.3,
       "2026-12-11": 192.0
     },
-    "error": null,
-    "checked": "2026-12-15T11:55:22.655377+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009079318\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-15T17:50:04.387996+00:00"
   },
   "QS0009080753": {
     "history": {
@@ -61,8 +61,8 @@
       "2026-12-10": 388.91,
       "2026-12-11": 388.32
     },
-    "error": null,
-    "checked": "2026-12-15T11:55:36.355924+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080753\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-15T17:51:04.475011+00:00"
   },
   "QS0003044433": {
     "history": {
@@ -72,9 +72,10 @@
       "2026-12-08": 57.8744,
       "2026-12-09": 57.8339,
       "2026-12-10": 57.0146,
-      "2026-12-11": 56.8489
+      "2026-12-11": 56.8489,
+      "2026-12-14": 56.5396
     },
     "error": null,
-    "checked": "2026-12-15T11:55:49.228323+00:00"
+    "checked": "2026-12-15T17:51:17.839582+00:00"
   }
 }
