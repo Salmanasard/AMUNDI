@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AMUNDI V1.3</title>
+  <title>AMUNDI V1.4</title>
 
   <style>
     :root {
@@ -92,7 +92,7 @@
 </head>
 
 <body>
-  <h1>AMUNDI V1.3</h1>
+  <h1>AMUNDI V1.4</h1>
 
   <p id="status">Chargement…</p>
 
@@ -116,6 +116,19 @@
     </table>
   </div>
 
+  <div class="wrap" id="controls">
+    <label for="period">Période commune : </label>
+    <select id="period">
+      <option value="1">1 mois</option>
+      <option value="3" selected>3 mois</option>
+      <option value="6">6 mois</option>
+      <option value="12">1 an</option>
+      <option value="36">3 ans</option>
+      <option value="0">Maximum</option>
+    </select>
+    <button id="scale" aria-pressed="true">Échelles proportionnelles</button>
+    <p id="reference"></p>
+  </div>
   <main id="charts"></main>
 
   <script>
@@ -178,6 +191,55 @@
         e.textContent = text;
         parent.append(e);
         return e;
+      };
+
+      // Échelle relative commune et synchronisation des périodes
+      const period = document.getElementById('period');
+      const scale = document.getElementById('scale');
+      const reference = document.getElementById('reference');
+      const graphs = [];
+      let proportional = true;
+      let commonRange = 0;
+
+      const histories = new Map(funds.map(f => [f.id, hist(f)]));
+      const latest = funds.map(f => histories.get(f.id).at(-1)?.[0] || '').sort().at(-1);
+      const visible = (h, m) => m && latest
+        ? h.filter(x => x[0] >= cutoff(latest, m))
+        : h;
+
+      function redrawAll() {
+        const m = +period.value;
+        let largest = 0;
+        let leader = '';
+
+        for (const f of funds) {
+          const b = visible(histories.get(f.id), m);
+          if (b.length < 2 || !(b[0][1] > 0)) continue;
+          const values = b.map(x => x[1]);
+          const amplitude = (Math.max(...values) - Math.min(...values)) / b[0][1];
+          if (amplitude > largest) {
+            largest = amplitude;
+            leader = f.name;
+          }
+        }
+
+        commonRange = largest > 0 ? largest * 1.16 : 0.01;
+        reference.textContent = proportional
+          ? (leader ? 'Référence : ' + leader + ' — amplitude : ' + fmt(largest * 100) + ' %' : 'Aucune amplitude mesurable')
+          : 'Chaque graphique utilise sa propre échelle.';
+
+        for (const g of graphs) {
+          g.select.value = period.value;
+          g.draw();
+        }
+      }
+
+      period.onchange = redrawAll;
+      scale.onclick = () => {
+        proportional = !proportional;
+        scale.textContent = proportional ? 'Échelles proportionnelles' : 'Échelles indépendantes';
+        scale.setAttribute('aria-pressed', String(proportional));
+        redrawAll();
       };
 
       // Traitement de chaque placement
@@ -259,9 +321,7 @@
           tip.textContent = '';
 
           let m = +select.value;
-          let b = m && last
-            ? h.filter(x => x[0] >= cutoff(last[0], m))
-            : h;
+          let b = visible(h, m);
 
           // Calcul de la variation sur la période affichée
           let evolution = b.length >= 2
@@ -292,21 +352,23 @@
           min -= pad;
           max += pad;
 
-          // Échelle verticale spécifique au fonds Monétaire
-          // 1 = amplitude normale
-          // 2 = amplitude doublée
-          // 3 = amplitude triplée
-          if (f.id === 'QS0009080720') {
-            const facteur = 15;
-            let marge = (max - min) * (facteur - 1) / 2;
-
-            min -= marge;
-            max += marge;
+          // Même amplitude relative pour tous les placements
+          if (proportional && b[0][1] > 0) {
+            const center = (min + max) / 2;
+            const halfRange = b[0][1] * commonRange / 2;
+            min = center - halfRange;
+            max = center + halfRange;
           }
 
           // Calcul des coordonnées
           let start = Date.parse(b[0][0]);
           let end = Date.parse(b.at(-1)[0]);
+
+          if (proportional && latest) {
+            const earliest = funds.map(f => visible(histories.get(f.id), m)[0]?.[0]).filter(Boolean).sort()[0];
+            start = Date.parse(m ? cutoff(latest, m) : earliest);
+            end = Date.parse(latest);
+          }
 
           let X = d => 70 + 710 * (Date.parse(d) - start) / (end - start);
           let Y = v => 20 + 200 * (max - v) / (max - min);
@@ -390,13 +452,16 @@
           };
 
           // Indication de l'historique disponible
-          if (m && b[0][0] > cutoff(last[0], m)) {
+          if (m && b[0][0] > cutoff(latest, m)) {
             tip.textContent = 'Historique disponible depuis ' + b[0][0];
           }
         }
 
-        select.onchange = draw;
-        draw();
+        select.onchange = () => {
+          period.value = select.value;
+          redrawAll();
+        };
+        graphs.push({ select, draw });
 
         // Lien vers la fiche officielle
         let link = el('a', 'Fiche officielle', s);
@@ -408,6 +473,8 @@
         link.target = '_blank';
         link.rel = 'noopener';
       }
+
+      redrawAll();
 
       // Date de dernière actualisation
       document.getElementById('status').textContent =
