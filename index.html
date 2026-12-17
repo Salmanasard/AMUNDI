@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AMUNDI V1.8</title>
+  <title>AMUNDI V1.10</title>
 
   <style>
     :root {
@@ -25,6 +25,14 @@
       border-radius: 12px;
       padding: 16px;
       margin: 16px 0;
+    }
+
+    #arbitrages, #arbitrages section {
+      background: #233b32;
+    }
+
+    #decision, #decision section {
+      background: #352d48;
     }
 
     .wrap {
@@ -92,7 +100,7 @@
 </head>
 
 <body>
-  <h1>AMUNDI V1.8</h1>
+  <h1>AMUNDI V1.10</h1>
 
   <p id="status">Chargement…</p>
 
@@ -131,6 +139,7 @@
   </div>
   <main id="charts"></main>
   <section id="arbitrages"></section>
+  <section id="decision"></section>
 
   <script>
     (async () => {
@@ -359,6 +368,62 @@
       try { initArbitrages(); } catch(e) {
         document.getElementById('arbitrages').textContent = 'Suivi des arbitrages : '+e.message;
       }
+
+      // Aide à la décision : comparaison sur dates communes, contexte manuel.
+      function initDecision() {
+        const root = document.getElementById('decision');
+        el('h2', 'Analyse conjoncturelle et aide à l’arbitrage', root);
+        el('p', 'Indicateurs de tendance, sans ordre automatique ni prévision garantie. Contexte économique à renseigner manuellement.', root);
+        const controls = el('div', '', root);
+        const key = 'amundi.conjoncture.v1';
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+        const fields = [['rates','Politique BCE / Fed'],['growth','Croissance et inflation'],['risk','Marchés et volatilité']];
+        const inputs = fields.map(([id,label]) => {
+          const line = el('p','',controls);
+          el('label',label+' : ',line);
+          const s = el('select','',line);
+          for (const [v,t] of [['','Non renseigné'],['-1','Défavorable aux actifs risqués'],['0','Neutre'],['1','Favorable aux actifs risqués']]) el('option',t,s).value=v;
+          s.value = saved[id] ?? '';
+          return [id,s];
+        });
+        const dateLine = el('p','Date du contexte : ',controls);
+        const date = el('input','',dateLine); date.type='date'; date.value=saved.date || '';
+        const out = el('div','',root);
+        const money = funds.find(f => f.id === 'QS0009080720');
+        const days = (a,b) => (Date.parse(a)-Date.parse(b))/86400000;
+        function renderDecision() {
+          out.replaceChildren();
+          const context = Object.fromEntries(inputs.map(([id,s])=>[id,s.value])); context.date=date.value;
+          try { localStorage.setItem(key,JSON.stringify(context)); } catch(e) {}
+          const age = date.value ? days(new Date().toISOString().slice(0,10),date.value) : Infinity;
+          const complete = age>=0 && age<=30 && inputs.every(([,s])=>s.value!=='');
+          const macro = complete ? inputs.reduce((a,[,s])=>a+Number(s.value),0)/3 : null;
+          if (!money) { el('p','Fonds monétaire introuvable.',out); return; }
+          const maps = funds.map(f=>new Map(histories.get(f.id)));
+          const common = [...maps[0].keys()].filter(d=>maps.every(m=>Number(m.get(d))>0)).sort();
+          const end=common.at(-1);
+          if (!end) { el('p','Aucune date commune.',out); return; }
+          el('p','Dernière date commune : '+fmtDate(end)+(days(new Date().toISOString().slice(0,10),end)>14?' — données anciennes':''),out);
+          const bases=[1,3,6].map(m=>{const target=cutoff(end,m); const d=common.filter(x=>x<=target).at(-1); return d && days(target,d)<=45?d:null;});
+          const returns=f=>{const h=new Map(histories.get(f.id));return bases.map(d=>d?(h.get(end)/h.get(d)-1)*100:null);};
+          const ref=returns(money);
+          const table=el('table','',el('div','',out)); table.parentElement.className='wrap';
+          const head=el('tr','',el('thead','',table));
+          ['Fonds','1 M','3 M','6 M','Écart 3 M / monétaire','Score tendance','Signal'].forEach(t=>el('th',t,head));
+          const body=el('tbody','',table);
+          for(const f of funds){
+            const r=returns(f); const excess=r.map((v,i)=>v===null||ref[i]===null?null:v-ref[i]);
+            const score=excess.every(v=>v!==null)?Math.round(50+50*(0.2*Math.sign(excess[0])+0.5*Math.sign(excess[1])+0.3*Math.sign(excess[2]))):null;
+            const signal=f.id===money.id?'Référence':score===null?'Historique insuffisant':days(new Date().toISOString().slice(0,10),end)>14?'Données anciennes':score>=80&&macro!==null&&macro>0?'Candidat à étudier':score>=80?'Tendance favorable, à confirmer':score<=30?'Tendance défavorable':'Attendre confirmation';
+            const tr=el('tr','',body); [f.name,...r.map(v=>v===null?'—':fmt(v)+' %'),excess[1]===null?'—':fmt(excess[1])+' pt',score===null?'—':score+'/100',signal].forEach(t=>el('td',t,tr));
+          }
+          el('p',complete?'Contexte manuel : '+(macro>0?'favorable':macro<0?'défavorable':'neutre'):'Contexte incomplet ou âgé de plus de 30 jours : aucun signal conjoncturel confirmé.',out);
+          el('small','Score indicatif : signe de la surperformance face au monétaire sur 1, 3 et 6 mois, pondéré 20/50/30. Ce score ne mesure ni le risque ni la probabilité de gain. Dates de référence : '+bases.map(d=>fmtDate(d)).join(' / ')+'. Aucun montant ni allocation cible automatique.',out);
+        }
+        inputs.forEach(([,s])=>s.onchange=renderDecision); date.onchange=renderDecision; renderDecision();
+      }
+      try { initDecision(); } catch(e) { document.getElementById('decision').textContent='Analyse : '+e.message; }
 
       const latest = funds.map(f => histories.get(f.id).at(-1)?.[0] || '').sort().at(-1);
       const visible = (h, m) => m && latest
