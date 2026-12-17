@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AMUNDI V1.5</title>
+  <title>AMUNDI V1.7</title>
 
   <style>
     :root {
@@ -92,7 +92,7 @@
 </head>
 
 <body>
-  <h1>AMUNDI V1.5</h1>
+  <h1>AMUNDI V1.7</h1>
 
   <p id="status">Chargement…</p>
 
@@ -129,14 +129,15 @@
     <button id="scale" aria-pressed="true">Échelles proportionnelles</button>
     <p id="reference"></p>
   </div>
+  <section id="arbitrages"></section>
   <main id="charts"></main>
 
   <script>
     (async () => {
 
       // Chargement des données
-      const [funds, data] = await Promise.all(
-        ['funds.json', 'data.json'].map(async u => {
+      const [funds, data, historique] = await Promise.all(
+        ['funds.json', 'data.json', 'historique.json'].map(async u => {
           let r = await fetch(u, { cache: 'no-store' });
           if (!r.ok) throw Error(u);
           return r.json();
@@ -155,7 +156,7 @@
       const fmtDate = d => d ? d.split("-").reverse().join("/") : "—";
 
       // Historique chronologique
-      const hist = f => Object.entries(data[f.id]?.history || {})
+      const hist = f => Object.entries({...data[f.id]?.history, ...historique[f.id]?.history})
         .sort(([a], [b]) => a.localeCompare(b));
 
       // Calcul de la date de référence
@@ -204,6 +205,161 @@
       let commonRange = 0;
 
       const histories = new Map(funds.map(f => [f.id, hist(f)]));
+      // Suivi local des arbitrages (aucune transmission des répartitions)
+      function initArbitrages() {
+        const root = document.getElementById('arbitrages');
+        const key = 'amundi.arbitrages.v1';
+        let records = [];
+        el('h2', 'Suivi des arbitrages', root);
+        const notice = el('p', '', root);
+        try {
+          records = JSON.parse(localStorage.getItem(key) || '[]');
+          if (!Array.isArray(records)) throw Error('Format invalide');
+        } catch (e) {
+          notice.textContent = 'Stockage local inaccessible ou invalide : ' + e.message;
+          records = [];
+        }
+        const editor = el('details', '', root);
+        el('summary', 'Enregistrer un arbitrage', editor);
+        const date = el('input', '', editor);
+        date.type = 'date';
+        date.value = new Date().toISOString().slice(0, 10);
+        const table = el('table', '', el('div', '', editor));
+        table.parentElement.className = 'wrap';
+        const header = el('tr', '', table);
+        for (const name of ['Placement', 'Avant (%)', 'Après (%)', 'VL initiale (€)']) el('th', name, header);
+        const inputs = funds.map(f => {
+          const tr = el('tr', '', table);
+          el('td', f.name, tr);
+          const fields = [0, 0, ''].map(v => {
+            const input = el('input', '', el('td', '', tr));
+            input.type = 'number';
+            input.min = 0;
+            input.step = 'any';
+            input.value = v;
+            input.style.width = '90px';
+            return input;
+          });
+          return {id: f.id, fields};
+        });
+        const save = el('button', 'Enregistrer localement', editor);
+        const imp = el('input', '', editor);
+        imp.type = 'file';
+        imp.accept = '.json,application/json';
+        imp.style.display = 'none';
+        el('button', 'Importer un arbitrage', editor).onclick = () => imp.click();
+        const output = el('div', '', root);
+        const signed = n => (n > 0 ? '+' : '') + fmt(n);
+        function valid(r) {
+          return /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Array.isArray(r.items) &&
+            new Set(r.items.map(i => i.id)).size === r.items.length &&
+            r.items.every(i => funds.some(f => f.id === i.id) && [i.before, i.after, i.base].every(Number.isFinite) && i.before >= 0 && i.after >= 0 && i.base > 0) &&
+            ['before', 'after'].every(k => Math.abs(r.items.reduce((a,i) => a+i[k],0)-100)<0.00001);
+        }
+        function store(r) {
+          if (!valid(r)) throw Error('Vérifier la date, les VL et les deux répartitions (100 % chacune).');
+          const next = [...records.filter(x => x.date !== r.date), r];
+          localStorage.setItem(key, JSON.stringify(next));
+          records = next;
+          notice.textContent = 'Arbitrage enregistré sur cet appareil.';
+          render();
+        }
+        save.onclick = () => {
+          try {
+            store({date: date.value, items: inputs.map(({id,fields}) => ({id, before: +fields[0].value, after: +fields[1].value, base: +fields[2].value})).filter(i => i.before || i.after)});
+          } catch(e) { notice.textContent = e.message; }
+        };
+        imp.onchange = async () => {
+          try {
+            const r = JSON.parse(await imp.files[0].text());
+            if (r.items) for (const i of r.items) {
+              if (!i.id && i.name) i.id = funds.find(f => f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().includes(i.name))?.id;
+            }
+            store(r);
+          } catch(e) { notice.textContent = 'Import : ' + e.message; }
+          imp.value = '';
+        };
+        function render() {
+          output.replaceChildren();
+          if (!records.length) el('p', 'Aucun arbitrage enregistré. Ouvrir le formulaire pour saisir ou importer les données.', output);
+          for (const r of records) {
+            if (!valid(r)) continue;
+            const panel = el('div', '', output);
+            el('h2', r.dateStart ? 'Arbitrage entre le ' + fmtDate(r.dateStart) + ' et le ' + fmtDate(r.date) : 'Arbitrage du ' + fmtDate(r.date), panel);
+            const remove = el('button', 'Supprimer', panel);
+            remove.onclick = () => {
+              if (!confirm('Supprimer cet arbitrage local ?')) return;
+              try {
+                const next = records.filter(x => x !== r);
+                localStorage.setItem(key, JSON.stringify(next));
+                records = next;
+                render();
+              } catch(e) { notice.textContent = e.message; }
+            };
+            const maps = r.items.map(i => new Map(histories.get(i.id) || []));
+            const dates = [...maps[0].keys()].filter(d => d >= r.date && maps.every(m => Number(m.get(d)) > 0)).sort();
+            const points = dates.map(d => {
+              let before = 0, after = 0;
+              r.items.forEach((i,j) => {
+                const change = maps[j].get(d) / i.base - 1;
+                before += i.before * change;
+                after += i.after * change;
+              });
+              return {d, before, after, gain: after-before};
+            });
+            if (!points.length) {
+              el('p', 'En attente de valeurs communes postérieures à l’arbitrage.', panel);
+              continue;
+            }
+            const last = points.at(-1);
+            el('p', 'Bilan au ' + fmtDate(last.d), panel);
+            const t = el('table', '', panel);
+            for (const [label,v,unit] of [['Sans arbitrage',last.before,' %'],['Avec arbitrage',last.after,' %'],['Avantage de l’arbitrage',last.gain,' point(s)']]) {
+              const tr = el('tr','',t);
+              el('td',label,tr);
+              el('td',signed(v)+unit,tr).className = v > 0 ? 'up' : v < 0 ? 'down' : '';
+            }
+            el('p','Bénéfice cumulé de l’arbitrage (points de pourcentage)',panel);
+            const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+            svg.setAttribute('viewBox','0 0 800 240');
+            panel.append(svg);
+            function shape(tag, attrs, text) {
+              const e = document.createElementNS(svg.namespaceURI,tag);
+              for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+              if (text != null) e.textContent = text;
+              svg.append(e);
+              return e;
+            }
+            const lo = Math.min(0,...points.map(p=>p.gain));
+            const hi = Math.max(0,...points.map(p=>p.gain));
+            const pad = (hi-lo || 1)*0.1;
+            const Y = v => 20+170*(hi+pad-v)/(hi-lo+2*pad);
+            const start = Date.parse(dates[0]), end = Date.parse(dates.at(-1));
+            const X = d => start === end ? 420 : 75+700*(Date.parse(d)-start)/(end-start);
+            for(let i=0;i<5;i++) {
+              const v = hi+pad-i*(hi-lo+2*pad)/4;
+              shape('line',{x1:75,x2:775,y1:Y(v),y2:Y(v),stroke:'#354050'});
+              shape('text',{x:68,y:Y(v)+4,fill:'#aab8ca','text-anchor':'end','font-size':12},fmt(v));
+            }
+            shape('line',{x1:75,x2:775,y1:Y(0),y2:Y(0),stroke:'#aab8ca','stroke-dasharray':'4 4'});
+            shape('polyline',{points:points.map(p=>X(p.d)+','+Y(p.gain)).join(' '),fill:'none',stroke:'#65d5a5','stroke-width':2});
+            for (const p of points) {
+              const dot = shape('circle',{cx:X(p.d),cy:Y(p.gain),r:2.5,fill:'#65d5a5'});
+              const title = document.createElementNS(svg.namespaceURI,'title');
+              title.textContent = fmtDate(p.d)+' : '+signed(p.gain)+' point(s)';
+              dot.append(title);
+            }
+            shape('text',{x:75,y:220,fill:'#aab8ca','font-size':12},fmtDate(dates[0]));
+            if(start!==end) shape('text',{x:775,y:220,fill:'#aab8ca','font-size':12,'text-anchor':'end'},fmtDate(dates.at(-1)));
+            el('small','Historique commun disponible depuis le '+fmtDate(dates[0])+'. Comparaison à parts constantes, hors frais et flux. Les arbitrages successifs sont évalués séparément.',panel);
+          }
+        }
+        render();
+      }
+      try { initArbitrages(); } catch(e) {
+        document.getElementById('arbitrages').textContent = 'Suivi des arbitrages : '+e.message;
+      }
+
       const latest = funds.map(f => histories.get(f.id).at(-1)?.[0] || '').sort().at(-1);
       const visible = (h, m) => m && latest
         ? h.filter(x => x[0] >= cutoff(latest, m))
