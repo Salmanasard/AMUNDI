@@ -12,8 +12,8 @@
       "2026-12-16": 1323.7195,
       "2026-12-17": 1323.8015
     },
-    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080720\", waiting until \"domcontentloaded\"\n",
-    "checked": "2026-12-18T07:26:14.313026+00:00"
+    "error": null,
+    "checked": "2026-12-18T10:57:46.965919+00:00"
   },
   "QS0009089333": {
     "history": {
@@ -25,10 +25,11 @@
       "2026-12-10": 16.86,
       "2026-12-11": 16.87,
       "2026-12-14": 16.88,
-      "2026-12-15": 16.83
+      "2026-12-15": 16.83,
+      "2026-12-16": 16.84
     },
-    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009089333\", waiting until \"domcontentloaded\"\n",
-    "checked": "2026-12-18T07:27:14.345483+00:00"
+    "error": null,
+    "checked": "2026-12-18T10:58:01.193728+00:00"
   },
   "QS0009080175": {
     "history": {
@@ -40,10 +41,11 @@
       "2026-12-10": 39.2,
       "2026-12-11": 39.12,
       "2026-12-14": 38.91,
-      "2026-12-15": 38.4
+      "2026-12-15": 38.4,
+      "2026-12-16": 38.88
     },
-    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080175\", waiting until \"domcontentloaded\"\n",
-    "checked": "2026-12-18T07:28:14.436367+00:00"
+    "error": null,
+    "checked": "2026-12-18T10:58:14.149369+00:00"
   },
   "QS0009079318": {
     "history": {
@@ -58,8 +60,8 @@
       "2026-12-15": 191.18,
       "2026-12-16": 190.49
     },
-    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009079318\", waiting until \"domcontentloaded\"\n",
-    "checked": "2026-12-18T07:29:14.524703+00:00"
+    "error": null,
+    "checked": "2026-12-18T10:58:27.097741+00:00"
   },
   "QS0009080753": {
     "history": {
@@ -74,8 +76,8 @@
       "2026-12-15": 384.18,
       "2026-12-16": 384.98
     },
-    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080753\", waiting until \"domcontentloaded\"\n",
-    "checked": "2026-12-18T07:30:14.562230+00:00"
+    "error": null,
+    "checked": "2026-12-18T10:58:41.393097+00:00"
   },
   "QS0003044433": {
     "history": {
@@ -91,6 +93,6 @@
       "2026-12-16": 56.5034
     },
     "error": null,
-    "checked": "2026-12-18T07:30:27.383935+00:00"
+    "checked": "2026-12-18T10:58:54.609731+00:00"
   }
 }
