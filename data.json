@@ -12,8 +12,8 @@
       "2026-12-16": 1323.7195,
       "2026-12-17": 1323.8015
     },
-    "error": null,
-    "checked": "2026-12-18T10:57:46.965919+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080720\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-18T16:54:55.144807+00:00"
   },
   "QS0009089333": {
     "history": {
@@ -28,8 +28,8 @@
       "2026-12-15": 16.83,
       "2026-12-16": 16.84
     },
-    "error": null,
-    "checked": "2026-12-18T10:58:01.193728+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009089333\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-18T16:55:55.175749+00:00"
   },
   "QS0009080175": {
     "history": {
@@ -44,8 +44,8 @@
       "2026-12-15": 38.4,
       "2026-12-16": 38.88
     },
-    "error": null,
-    "checked": "2026-12-18T10:58:14.149369+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080175\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-18T16:56:55.265794+00:00"
   },
   "QS0009079318": {
     "history": {
@@ -60,8 +60,8 @@
       "2026-12-15": 191.18,
       "2026-12-16": 190.49
     },
-    "error": null,
-    "checked": "2026-12-18T10:58:27.097741+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009079318\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-18T16:57:55.316192+00:00"
   },
   "QS0009080753": {
     "history": {
@@ -76,8 +76,8 @@
       "2026-12-15": 384.18,
       "2026-12-16": 384.98
     },
-    "error": null,
-    "checked": "2026-12-18T10:58:41.393097+00:00"
+    "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://www.amundi-ee.com/entr/product/view/QS0009080753\", waiting until \"domcontentloaded\"\n",
+    "checked": "2026-12-18T16:58:55.364882+00:00"
   },
   "QS0003044433": {
     "history": {
@@ -93,6 +93,6 @@
       "2026-12-16": 56.5034
     },
     "error": null,
-    "checked": "2026-12-18T10:58:54.609731+00:00"
+    "checked": "2026-12-18T16:59:08.904971+00:00"
   }
 }
